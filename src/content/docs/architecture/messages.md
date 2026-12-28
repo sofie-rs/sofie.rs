@@ -83,8 +83,8 @@ One table, `sofie.messages`, carries events, jobs and scheduled runs.
   dies loses its lease, and the message is claimed again.
 - **Woken, not only polled.** On Postgres the worker is woken by `LISTEN/NOTIFY`, with a poll
   fallback whenever listening fails. On SQLite it polls.
-- **A fixed number in flight.** `SOFIE_WORKER_BATCH` (default 2) messages run at once; another is
-  claimed as soon as one finishes.
+- **A fixed number in flight.** `SOFIE_WORKER_BATCH` messages run at once (by default two per
+  connection of the worker's pool, at most 16); another is claimed as soon as one finishes.
 
 One worker loop serves all three kinds of message, so there is one thing to run, watch and scale.
 

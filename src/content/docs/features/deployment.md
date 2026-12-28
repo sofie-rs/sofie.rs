@@ -153,7 +153,7 @@ gateway keys. Values are never printed, since they may be secrets. The
 | `SOFIE_RUNTIME_THREADS` | One per logical CPU. |
 | `SOFIE_DB_POOL_SIZE` | Twice the runtime threads. |
 | `SOFIE_DB_POOL_WAIT_MS` | 5000; past it a request is answered 503 with `Retry-After`, never left waiting. |
-| `SOFIE_WORKER_BATCH` | 2. |
+| `SOFIE_WORKER_BATCH` | Two per connection of the pool the worker uses, at most 16. |
 | `SOFIE_WORKER_POOL_SIZE` | The app’s pool when unset; set it to give the worker its own. |
 
 ### TLS
@@ -216,9 +216,10 @@ In tests, an app sofie-testing starts connects nowhere; a test provides the cont
   the process.
 - The image needs both digests pinned by hand before its first build.
 - `--pgo` needs k6 and a local database, and cannot build inside the image.
-- Three performance features of `sofie` are off by default: `mimalloc`, `compression` and `etag`.
-  On the shop, `mimalloc` serves pages 16% faster and `compression` makes them nine times smaller,
-  but each raises memory use, and `compression` also lowers throughput. See
-  [Performance](../../why/performance/).
+- `mimalloc`, the global allocator, is on by default. On Linux it serves the shop's pages about 20%
+  faster. An app with a global allocator of its own turns it off with `default-features = false`.
+- Two performance features of `sofie` are off by default: `compression` and `etag`. On the shop,
+  `compression` makes pages nine times smaller, but it uses more memory and lowers throughput, so
+  measure before turning it on.
 - Contract methods that are not `async`, are generic, or take borrowed arguments cannot cross apps
   after a split; their callers stop compiling and must change first.
